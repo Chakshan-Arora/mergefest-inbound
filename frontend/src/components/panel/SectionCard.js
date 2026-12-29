@@ -18,16 +18,22 @@ export default function SectionCard(props) {
     control,
     handleSubmit,
     setValue,
-    formState: { errors },
+    reset,
+    formState: { errors, dirtyFields },
   } = useForm();
   const [updateSectionalMark] = useUpdateSectionalMarkMutation();
   useEffect(() => {
-    setValue("marks", props.sectionData.marks);
-    setValue("comment", props.sectionData.comment);
-  }, [props.sectionData, setValue]);
+    if (!dirtyFields.marks) {
+      setValue("marks", props.sectionData.marks);
+    }
+    if (!dirtyFields.comment) {
+      setValue("comment", props.sectionData.comment);
+    }
+  }, [props.sectionData, setValue, dirtyFields.marks, dirtyFields.comment]);
 
-  const onSubmit = (data) => {
-    updateSectionalMark({ id: props.sectionData.id, ...data });
+  const onSubmit = async (data) => {
+    await updateSectionalMark({ id: props.sectionData.id, ...data }).unwrap();
+    reset(data);
   };
   const theme = useSelector((state) => state.theme.theme);
   return (

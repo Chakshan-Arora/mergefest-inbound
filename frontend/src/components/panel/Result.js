@@ -7,7 +7,7 @@ import roundCandidateError from "../../requests/roundCandidateError";
 import RoundMovePopover from "../season/RoundMovePopOver";
 import { setAnchorEl } from "../../features/roundMovePopOverSlice";
 import {
-  useGetRoundCandidatesQuery,
+  useLazyGetRoundCandidatesQuery,
   useUpdateRoundCandidateMutation,
 } from "../../services/api";
 
@@ -15,10 +15,7 @@ export default function Result(props) {
   const round = useSelector((state) => state.panelModal.round);
   const student = useSelector((state) => state.panelModal.student);
   const dispatch = useDispatch();
-  const { refetch } = useGetRoundCandidatesQuery(
-    { round, student },
-    { skip: !round || !student },
-  );
+  const [fetchRoundCandidates] = useLazyGetRoundCandidatesQuery();
   const [updateRoundCandidate] = useUpdateRoundCandidateMutation();
   const [error, setError] = useState("");
   const {
@@ -30,7 +27,7 @@ export default function Result(props) {
   const onSubmit = async (data) => {
     setError("");
     try {
-      const rows = await refetch().unwrap();
+      const rows = await fetchRoundCandidates({ round, student }, false).unwrap();
       for (const row of rows) {
         const remarks =
           row.remarks == null ? data.comment : row.remarks + " ; " + data.comment;
@@ -123,7 +120,7 @@ export default function Result(props) {
           <Typography sx={{ color: "#ffffff" }}>Exterminate</Typography>
         </Button>
       </Box>
-      <RoundMovePopover fromPanel={true} />
+      <RoundMovePopover fromPanel={true} seasonId={props.seasonId} />
     </Box>
   );
 }

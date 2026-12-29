@@ -19,7 +19,10 @@ import {
 import { useGetPanelQuery } from "../../services/api";
 
 export default function PanelContent(props) {
-  const { data: panelInfo } = useGetPanelQuery(props.id, { skip: !props.id });
+  const { data: panelInfo } = useGetPanelQuery(props.id, {
+    skip: !props.id,
+    refetchOnMountOrArgChange: true,
+  });
   const [ChatAnchorEl, setChatAnchorEl] = useState();
   const student = useSelector((state) => state.panelModal.student);
   const dispatch = useDispatch();
@@ -70,7 +73,7 @@ export default function PanelContent(props) {
         <></>
       )}
       {Boolean(student) && <CurrentRound />}
-      <Result />
+      <Result seasonId={panelInfo?.season} />
       <Fab
         color="secondary"
         sx={{ position: "fixed", bottom: "4rem", right: "4rem" }}

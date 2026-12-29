@@ -223,6 +223,7 @@ export const {
   useGetPanelQuery,
   useGetRoundQuery,
   useGetRoundCandidatesQuery,
+  useLazyGetRoundCandidatesQuery,
   useGetCandidateQuery,
   useGetSectionalMarksQuery,
   useGetPanelChatsQuery,
