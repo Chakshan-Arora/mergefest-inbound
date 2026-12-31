@@ -47,9 +47,9 @@ export default function BeginPanelModal(props) {
 
   const selectedRound = watch("round");
   const activeRoundId = selectedRound || panelData?.current_round?.id;
-  const { data: roundCandidates = [] } = useGetRoundCandidatesQuery(
+  const { currentData: roundCandidates = [] } = useGetRoundCandidatesQuery(
     { round: activeRoundId },
-    { skip: !activeRoundId },
+    { skip: !activeRoundId, refetchOnMountOrArgChange: true },
   );
   const studentList = roundCandidates.map((row) => row.student);
 

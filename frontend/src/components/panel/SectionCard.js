@@ -1,4 +1,5 @@
 import {
+  Alert,
   Card,
   CardActionArea,
   CardContent,
@@ -10,7 +11,7 @@ import { useForm } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { useSelector } from "react-redux";
 import themes from "../../theme";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useUpdateSectionalMarkMutation } from "../../services/api";
 
 export default function SectionCard(props) {
@@ -22,6 +23,7 @@ export default function SectionCard(props) {
     formState: { errors, dirtyFields },
   } = useForm();
   const [updateSectionalMark] = useUpdateSectionalMarkMutation();
+  const [error, setError] = useState("");
   useEffect(() => {
     if (!dirtyFields.marks) {
       setValue("marks", props.sectionData.marks);
@@ -32,8 +34,15 @@ export default function SectionCard(props) {
   }, [props.sectionData, setValue, dirtyFields.marks, dirtyFields.comment]);
 
   const onSubmit = async (data) => {
-    await updateSectionalMark({ id: props.sectionData.id, ...data }).unwrap();
-    reset(data);
+    setError("");
+    try {
+      await updateSectionalMark({ id: props.sectionData.id, ...data }).unwrap();
+      reset(data, { keepDirtyValues: true });
+    } catch (err) {
+      setError(
+        err?.data?.detail || "Could not save the marks. Please try again.",
+      );
+    }
   };
   const theme = useSelector((state) => state.theme.theme);
   return (
@@ -45,6 +54,11 @@ export default function SectionCard(props) {
           {props.sectionData.section.name}
         </Typography>
         <form onSubmit={handleSubmit(onSubmit)}>
+          {error && (
+            <Alert severity="error" onClose={() => setError("")}>
+              {error}
+            </Alert>
+          )}
           <Controller
             name="marks"
             control={control}
